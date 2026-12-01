@@ -112,7 +112,7 @@ final class QueryBuilderTest extends TestCase {
         $builder = new QueryBuilder();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Table not specified');
+        $this->expectExceptionMessageIs('Table not specified');
 
         $builder->toSql();
     }
@@ -121,7 +121,7 @@ final class QueryBuilderTest extends TestCase {
         $builder = new QueryBuilder();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Query type not specified');
+        $this->expectExceptionMessageIs('Query type not specified');
 
         $builder->table('users')->toSql();
     }
