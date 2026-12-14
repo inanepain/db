@@ -1,10 +1,11 @@
-# inanepain/db
+# inanepain/mvc
 # version: $Id$
 # date: $Date$
 
 set shell := ["zsh", "-cu"]
 set positional-arguments
 set default-list := true
+set fallback
 
 project := "inane\\db"
 
@@ -45,12 +46,12 @@ git-push-all: (_start "Push All") && (_done "Push All")
 serve-plantuml action='start':
     #!/usr/bin/env zsh
     if [[ "{{action}}" = "start" ]]; then
-    	echo "\tPlantUML: {{GREEN}}{{action}}ting...{{NORMAL}}"
+    	echo "\tPlantUML: {{GREEN}}{{action}}ing...{{NORMAL}}"
         launchctl load /Users/philip/Library/LaunchAgents/local.blackbetty.plantuml.plist
     fi
 
     if [[ "{{action}}" = "stop" ]]; then
-        echo "\tPlantUML: {{RED}}{{action}}ting...{{NORMAL}}"
+        echo "\tPlantUML: {{RED}}{{action}}ing...{{NORMAL}}"
         launchctl unload /Users/philip/Library/LaunchAgents/local.blackbetty.plantuml.plist
     fi
 
