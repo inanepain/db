@@ -6,6 +6,7 @@
  * Inane Library
  *
  * $Id$
+ *
  * $Date$
  *
  * PHP version 8.5

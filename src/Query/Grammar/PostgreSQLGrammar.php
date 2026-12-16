@@ -6,6 +6,7 @@
  * Some helpers for database task and query construction.
  *
  * $Id$
+ *
  * $Date$
  *
  * PHP version 8.5
