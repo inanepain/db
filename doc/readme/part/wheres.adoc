@@ -1,6 +1,6 @@
 = Wheres
 
-Perfect! I've updated the `+wheres()+` method to support all WHERE clause types. Here's what's now available:
+The `+wheres()+` method accepts a list of conditions. Each condition is an array in one of the following forms.
 
 *Supported WHERE Types:*
 
@@ -67,10 +67,8 @@ Perfect! I've updated the `+wheres()+` method to support all WHERE clause types.
 $query->wheres([
     ['status', 'active'],                                    // Basic
     ['price', '>', 100],                                     // Basic with operator
-    ['type' => 'in', 'column' => 'brand', 'values' => []], // IN
+    ['type' => 'in', 'column' => 'brand', 'values' => ['Acme']], // IN
     ['type' => 'null', 'column' => 'deleted_at'],          // NULL
     ['type' => 'like', 'column' => 'name', 'value' => '%search%'] // LIKE
 ]);
 ----
-
-This makes building complex queries from dynamic filters incredibly powerful and flexible!

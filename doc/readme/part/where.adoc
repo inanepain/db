@@ -4,25 +4,29 @@ Restricting your queries with where clauses.
 
 [source,php]
 ----
+use Inane\Db\Query\SQLiteQueryBuilder;
+
 $wheres = [
-    ['views', 10, '>'],
-    new WhereClause('favourite', 1),
+    ['views', '>', 10],
+    ['favourite', 1],
     ['name', 'Bob'],
-    [['name', 'John']],
+    ['name', '=', 'John', 'OR'],
 ];
 
-$qb = new SqliteQueryBuilder();
-$qb->select('fortunes', ['fortune'])
-    // ->where('views', 10, '>')
+$qb = (new SQLiteQueryBuilder())
+    ->table('fortunes')
+    ->select('fortune')
     ->wheres($wheres)
 ;
 
-echo((string)$qb);
+echo $qb->toSql(), PHP_EOL;
+echo json_encode($qb->getBindings()), PHP_EOL;
 ----
 
 Which should give you:
 
-[source,sql]
+[source,text]
 ----
-SELECT fortune FROM fortunes WHERE views > 10 and favourite = 1 and name = 'Bob' or name = 'John';
+SELECT "fortune" FROM "fortunes" WHERE "views" > ? AND "favourite" = ? AND "name" = ? OR "name" = ?
+[10,1,"Bob","John"]
 ----

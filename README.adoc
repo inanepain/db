@@ -48,10 +48,18 @@ composer require {pkg-id}
 
 = Usage
 
-== SQLQueryBuilder
+== Query Builder
 
 [source,php]
 ----
+use Inane\Db\Query\{
+    ANSIQueryBuilder,
+    MySQLQueryBuilder,
+    PostgreSQLQueryBuilder,
+    QueryBuilderInterface,
+    SQLiteQueryBuilder};
+use Inane\Db\Query\Clause\OrderDirection;
+
 // Usage Examples with preconfigured builders:
 
 echo "=== MySQL Example ===\n";
@@ -140,11 +148,11 @@ $apiFilters = [
 $conditions = [];
 
 // Build conditions dynamically based on filter types
-if (isset($apiFilters['status'])) \{
+if (isset($apiFilters['status'])) {
     $conditions[] = ['status', $apiFilters['status']];
 }
 
-if (isset($apiFilters['tags'])) \{
+if (isset($apiFilters['tags'])) {
     $conditions[] = [
         'type' => 'in',
         'column' => 'tag',
@@ -152,7 +160,7 @@ if (isset($apiFilters['tags'])) \{
     ];
 }
 
-if (isset($apiFilters['title_search'])) \{
+if (isset($apiFilters['title_search'])) {
     $conditions[] = [
         'type' => 'like',
         'column' => 'title',
@@ -160,7 +168,7 @@ if (isset($apiFilters['title_search'])) \{
     ];
 }
 
-if (isset($apiFilters['min_views']) && isset($apiFilters['max_views'])) \{
+if (isset($apiFilters['min_views']) && isset($apiFilters['max_views'])) {
     $conditions[] = [
         'type' => 'between',
         'column' => 'views',
@@ -184,13 +192,13 @@ print_r($query->getBindings());
 
 echo "\n=== Using Interface for Type Hinting ===\n";
 
-class UserRepository \{
+class UserRepository {
     public function __construct(
     private QueryBuilderInterface $queryBuilder
-    ) \{
+    ) {
     }
 
-    public function findActiveUsers(int $limit = 10): string \{
+    public function findActiveUsers(int $limit = 10): string {
         return $this->queryBuilder
             ->table('users')
             ->select('id', 'name', 'email')
@@ -200,7 +208,7 @@ class UserRepository \{
             ->toSql();
     }
 
-    public function findUsersByCountry(array $countries): string \{
+    public function findUsersByCountry(array $countries): string {
         return $this->queryBuilder
             ->table('users')
             ->select('*')
@@ -254,10 +262,10 @@ $filters = [
 ];
 
 $conditions = [];
-foreach ($filters as $key => $value) \{
-    if ($key === 'min_age') \{
+foreach ($filters as $key => $value) {
+    if ($key === 'min_age') {
         $conditions[] = ['age', '>=', $value];
-    } else \{
+    } else {
         $conditions[] = [$key, $value];
     }
 }
@@ -279,7 +287,7 @@ $query = (new MySQLQueryBuilder())
     ->wheres([
         ['status', 'pending'],
         ['priority', '>', 5],
-        ['customer_type', 'premium', 'OR'],
+        ['customer_type', '=', 'premium', 'OR'],
         ['total', '>', 1000, 'OR']
     ])
     ->orderBy('created_at', OrderDirection::DESC);
@@ -304,11 +312,11 @@ echo "\n=== SQLite Example ===\n";
 
 $query = (new SQLiteQueryBuilder())
     ->table('products')
-    ->select('category', 'COUNT(*) as total', 'AVG(price) as avg_price')
+    ->select('category')
     ->where('status', 'active')
     ->whereNotNull('price')
     ->groupBy('category')
-    ->having('COUNT(*)', '>', 10)
+    ->having('category', '<>', 'misc')
     ->limit(5);
 
 echo $query->toSql() . "\n";
@@ -363,119 +371,202 @@ Which should give you:
 [source,sql]
 ----
 === MySQL Example ===
-
 SELECT `id`, `name`, `email` FROM `users` WHERE `status` = ? AND `age` > ? ORDER BY `created_at` DESC LIMIT 10
-
 Array
 (
-[0] => active
-[1] => 18
+    [0] => active
+    [1] => 18
+)
+
+=== All WHERE Types with wheres() Method ===
+SELECT * FROM `products` WHERE `category` = ? AND `price` > ? AND `brand` IN (?, ?, ?) AND `discontinued_at` IS NULL AND `description` IS NOT NULL AND `name` LIKE ? AND `rating` BETWEEN ? AND ? OR `featured` = ? ORDER BY `price` DESC
+Array
+(
+    [0] => electronics
+    [1] => 100
+    [2] => Apple
+    [3] => Samsung
+    [4] => Google
+    [5] => iPhone%
+    [6] => 4
+    [7] => 5
+    [8] => 1
+)
+
+=== Complex Query with Mixed Conditions ===
+SELECT "id", "name", "email", "status", "country" FROM "users" WHERE "status" = ? AND "age" >= ? AND "country" IN (?, ?, ?, ?) AND "email" IS NOT NULL AND "deleted_at" IS NULL OR "name" LIKE ? OR "membership" = ? ORDER BY "created_at" DESC LIMIT 25
+Array
+(
+    [0] => active
+    [1] => 18
+    [2] => US
+    [3] => CA
+    [4] => UK
+    [5] => AU
+    [6] => John%
+    [7] => premium
+)
+
+=== Dynamic Advanced Filtering ===
+SELECT `id`, `title`, `status`, `views` FROM `articles` WHERE `status` = ? AND `tag` IN (?, ?, ?) AND `title` LIKE ? AND `views` BETWEEN ? AND ? AND `deleted_at` IS NULL ORDER BY `views` DESC LIMIT 10
+Array
+(
+    [0] => published
+    [1] => php
+    [2] => mysql
+    [3] => api
+    [4] => %Query Builder%
+    [5] => 1000
+    [6] => 100000
 )
 
 === Using Interface for Type Hinting ===
-
 MySQL Query:
-
 SELECT `id`, `name`, `email` FROM `users` WHERE `status` = ? ORDER BY `created_at` DESC LIMIT 5
 
 PostgreSQL Query:
-
 SELECT * FROM "users" WHERE "country" IN (?, ?, ?)
 
 SQLite Query:
-
 SELECT "id", "name", "email" FROM "users" WHERE "status" = ? ORDER BY "created_at" DESC LIMIT 10
 
 === Multiple WHERE Clauses Example ===
-
 SELECT * FROM `products` WHERE `category` = ? AND `price` > ? AND `stock` >= ? OR `featured` = ? ORDER BY `price` ASC
-
 Array
 (
-[0] => electronics
-[1] => 100
-[2] => 10
-[3] => 1
+    [0] => electronics
+    [1] => 100
+    [2] => 10
+    [3] => 1
 )
 
 === Dynamic Filter Building ===
-
 SELECT "id", "name", "email", "age", "country" FROM "users" WHERE "status" = ? AND "age" >= ? AND "country" = ? LIMIT 50
-
 Array
 (
-[0] => active
-[1] => 18
-[2] => US
+    [0] => active
+    [1] => 18
+    [2] => US
 )
 
 === Mixed AND/OR Conditions ===
-
-SELECT * FROM `orders` WHERE `status` = ? AND `priority` > ? AND `customer_type` premium ? OR `total` > ? ORDER BY `created_at` DESC
-
+SELECT * FROM `orders` WHERE `status` = ? AND `priority` > ? OR `customer_type` = ? OR `total` > ? ORDER BY `created_at` DESC
 Array
 (
-[0] => pending
-[1] => 5
-[2] => OR
-[3] => 1000
+    [0] => pending
+    [1] => 5
+    [2] => premium
+    [3] => 1000
 )
 
 === PostgreSQL Example ===
-
 SELECT "orders"."id", "orders"."total", "users"."name" FROM "orders" INNER JOIN "users" ON "orders"."user_id" = "users"."id" WHERE "orders"."status" = ? AND "orders"."total" BETWEEN ? AND ? ORDER BY "orders"."created_at" DESC
-
 Array
 (
-[0] => completed
-[1] => 100
-[2] => 1000
+    [0] => completed
+    [1] => 100
+    [2] => 1000
 )
 
 === SQLite Example ===
-
-SELECT "category", "COUNT(*) as total", "AVG(price) as avg_price" FROM "products" WHERE "status" = ? AND "price" IS NOT NULL GROUP BY "category" HAVING "COUNT(*)" > ? LIMIT 5
-
+SELECT "category" FROM "products" WHERE "status" = ? AND "price" IS NOT NULL GROUP BY "category" HAVING "category" <> ? LIMIT 5
 Array
 (
-[0] => active
-[1] => 10
+    [0] => active
+    [1] => misc
 )
 
 === ANSI SQL Example ===
-
 SELECT "department", "salary" FROM "employees" WHERE "name" LIKE ? ORDER BY "salary" DESC OFFSET 10 ROWS FETCH NEXT 20 ROWS ONLY
-
 Array
 (
-[0] => John%
+    [0] => John%
 )
 
 === INSERT with Boolean (SQLite) ===
-
 INSERT INTO "users" ("name", "email", "is_active", "is_admin") VALUES (?, ?, ?, ?)
-
 Array
 (
-[0] => Jane Doe
-[1] => jane@example.com
-[2] => 1
-[3] => 0
+    [0] => Jane Doe
+    [1] => jane@example.com
+    [2] => 1
+    [3] => 0
 )
 
 === Complex Query with Multiple Joins (MySQL) ===
-
 SELECT `orders`.`id`, `users`.`name`, `products`.`title`, `order_items`.`quantity` FROM `orders` INNER JOIN `users` ON `orders`.`user_id` = `users`.`id` INNER JOIN `order_items` ON `orders`.`id` = `order_items`.`order_id` INNER JOIN `products` ON `order_items`.`product_id` = `products`.`id` WHERE `orders`.`status` = ? AND `orders`.`shipping_country` IN (?, ?, ?) ORDER BY `orders`.`created_at` DESC LIMIT 25
-
 Array
 (
-[0] => shipped
-[1] => US
-[2] => CA
-[3] => UK
+    [0] => shipped
+    [1] => US
+    [2] => CA
+    [3] => UK
 )
-
 ----
+
+== Other Clauses and Statements
+
+The builders also provide `orWhere()`, `whereNull()`, `leftJoin()`, `rightJoin()`, `update()` and `delete()`.
+
+`offset()` only has an effect when used with `limit()`. Table and column names are quoted as identifiers, so SQL expressions such as `COUNT(*)` are not supported as columns.
+
+== Tables and Entities
+
+`Adapter` supports the `sqlite` and `mysql` drivers. A table extends `AbstractTable` and an entity extends `AbstractEntity`. An entity keeps its values in `$data` and exposes each one as a property. Methods marked with `#[EntityBeforeSaveMethod]` run before `save()`.
+
+[source,php]
+----
+use Inane\Db\Entity\{AbstractEntity, EntityBeforeSaveMethod};
+use Inane\Db\Table\AbstractTable;
+
+class User extends AbstractEntity {
+    protected array $data = ['id' => null, 'name' => ''];
+
+    public ?int $id {
+        get => $this->data['id'];
+        set => $this->data['id'] = $value;
+    }
+
+    public string $name {
+        get => $this->data['name'];
+        set => $this->data['name'] = $value;
+    }
+
+    protected string $dataTableClass = UsersTable::class;
+
+    #[EntityBeforeSaveMethod]
+    protected function trimName(): void {
+        $this->name = trim($this->name);
+    }
+}
+
+class UsersTable extends AbstractTable {
+    protected string $table = 'users';
+    protected array $columns = ['id' => 'id', 'name' => 'name'];
+    protected string $entityClass = User::class;
+    protected(set) string $primaryId = 'id' {
+        get => $this->primaryId;
+        set => $this->primaryId = $value;
+    }
+}
+
+$table = new UsersTable(['driver' => 'sqlite', 'dbname' => ':memory:']);
+UsersTable::$db->getDriver()->exec('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)');
+
+$user = new User(['name' => ' Ada ']);
+$user->save();
+echo $user, PHP_EOL;
+
+$user->name = 'Grace';
+$user->save();
+
+echo $table->fetch(1), PHP_EOL;
+echo json_encode($table->find(['name', 'Grace'])), PHP_EOL;
+echo json_encode($table->fetchAll()), PHP_EOL;
+$table->delete($user);
+----
+
+`AbstractTable` also provides `insert()`, `update()`, `insertUpdate()`, `queryBuilder()`, `getColumns()` and `getPrimaryId()`.
 
 :leveloffset: +2
 
@@ -485,27 +576,31 @@ Restricting your queries with where clauses.
 
 [source,php]
 ----
+use Inane\Db\Query\SQLiteQueryBuilder;
+
 $wheres = [
-    ['views', 10, '>'],
-    new WhereClause('favourite', 1),
+    ['views', '>', 10],
+    ['favourite', 1],
     ['name', 'Bob'],
-    [['name', 'John']],
+    ['name', '=', 'John', 'OR'],
 ];
 
-$qb = new SqliteQueryBuilder();
-$qb->select('fortunes', ['fortune'])
-    // ->where('views', 10, '>')
+$qb = (new SQLiteQueryBuilder())
+    ->table('fortunes')
+    ->select('fortune')
     ->wheres($wheres)
 ;
 
-echo((string)$qb);
+echo $qb->toSql(), PHP_EOL;
+echo json_encode($qb->getBindings()), PHP_EOL;
 ----
 
 Which should give you:
 
-[source,sql]
+[source,text]
 ----
-SELECT fortune FROM fortunes WHERE views > 10 and favourite = 1 and name = 'Bob' or name = 'John';
+SELECT "fortune" FROM "fortunes" WHERE "views" > ? AND "favourite" = ? AND "name" = ? OR "name" = ?
+[10,1,"Bob","John"]
 ----
 
 :leveloffset: 1
@@ -518,7 +613,7 @@ SELECT fortune FROM fortunes WHERE views > 10 and favourite = 1 and name = 'Bob'
 
 = Wheres
 
-Perfect! I've updated the `+wheres()+` method to support all WHERE clause types. Here's what's now available:
+The `+wheres()+` method accepts a list of conditions. Each condition is an array in one of the following forms.
 
 *Supported WHERE Types:*
 
@@ -585,12 +680,10 @@ Perfect! I've updated the `+wheres()+` method to support all WHERE clause types.
 $query->wheres([
     ['status', 'active'],                                    // Basic
     ['price', '>', 100],                                     // Basic with operator
-    ['type' => 'in', 'column' => 'brand', 'values' => []], // IN
+    ['type' => 'in', 'column' => 'brand', 'values' => ['Acme']], // IN
     ['type' => 'null', 'column' => 'deleted_at'],          // NULL
     ['type' => 'like', 'column' => 'name', 'value' => '%search%'] // LIKE
 ]);
 ----
-
-This makes building complex queries from dynamic filters incredibly powerful and flexible!
 
 :leveloffset!:
