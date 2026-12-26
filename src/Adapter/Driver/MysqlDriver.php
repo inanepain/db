@@ -34,7 +34,7 @@ use function implode;
 /**
  * MysqlDriver
  *
- * @version 1.0.0
+ * @version $Version$
  */
 class MysqlDriver extends AbstractDriver {
     /**

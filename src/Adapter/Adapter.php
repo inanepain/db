@@ -34,7 +34,7 @@ use Inane\Stdlib\Options;
 /**
  * Adapter
  *
- * @version 1.0.0
+ * @version $Version$
  */
 class Adapter implements AdapterInterface {
     /**

@@ -28,7 +28,7 @@ use Inane\Db\Query\QueryBuilderInterface;
 /**
  * Driver Interface
  *
- * @version 1.0.0
+ * @version $Version$
  */
 interface DriverInterface {
     /**

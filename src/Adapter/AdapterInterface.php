@@ -29,7 +29,7 @@ use Inane\Db\Adapter\Driver\DriverInterface;
 /**
  * Adapter Interface
  *
- * @version 1.0.0
+ * @version $Version$
  */
 interface AdapterInterface {
     /**

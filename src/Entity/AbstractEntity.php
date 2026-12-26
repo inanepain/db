@@ -46,7 +46,7 @@ use const JSON_UNESCAPED_UNICODE;
  * represented as arrays and strings. It implements the Arrayable
  * and Stringable interfaces.
  *
- * @version 0.1.0
+ * @version $Version$
  */
 abstract class AbstractEntity implements Arrayable, Stringable, JSONable {
     /**

@@ -31,7 +31,7 @@ use Inane\Stdlib\Options;
 /**
  * SqliteDriver
  *
- * @version 1.0.0
+ * @version $Version$
  */
 class SqliteDriver extends AbstractDriver {
     /**

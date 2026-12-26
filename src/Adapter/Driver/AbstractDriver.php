@@ -30,7 +30,7 @@ use PDO;
 /**
  * AbstractDriver
  *
- * @version 1.0.0
+ * @version $Version$
  */
 abstract class AbstractDriver extends PDO implements DriverInterface {
     /**
