@@ -49,7 +49,7 @@ use const null;
  * This class provides a base for all database table classes,
  * defining common functionality and structure.
  *
- * // TODO: version bump
+ * @version $Version$
  */
 abstract class AbstractTable {
     /**
