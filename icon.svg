@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <ellipse cx="40" cy="18" rx="26" ry="10" fill="#7a00ff"/>
+  <path d="M14 18 V34 C14 39.5 25.6 44 40 44 C54.4 44 66 39.5 66 34 V18" fill="#7a00ff"/>
+  <path d="M14 34 C14 39.5 25.6 44 40 44 C54.4 44 66 39.5 66 34" fill="none" stroke="#0a0a0a" stroke-width="2.2"/>
+  <path d="M14 34 V50 C14 55.5 25.6 60 40 60 C54.4 60 66 55.5 66 50 V34" fill="#7a00ff"/>
+  <path d="M14 50 C14 55.5 25.6 60 40 60 C54.4 60 66 55.5 66 50" fill="none" stroke="#0a0a0a" stroke-width="2.2"/>
+  <path d="M14 50 V62 C14 67.5 25.6 72 40 72 C54.4 72 66 67.5 66 62 V50" fill="#7a00ff"/>
+</svg>
